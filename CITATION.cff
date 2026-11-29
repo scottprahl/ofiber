@@ -1,5 +1,9 @@
 cff-version: 1.2.0
-message: If you use this software, please cite it as below.
+message: If you use this software, please cite it as below. The DOI is the Zenodo
+  concept DOI, which always resolves to the newest release. Zenodo also assigns a
+  separate DOI to every release. To cite the exact version you used, choose it from
+  the version list on the Zenodo record (https://doi.org/10.5281/zenodo.8368598) and
+  use that DOI instead.
 title: 'ofiber: A Python module for light propagation in optical fibers'
 version: 1.0.1
 date-released: '2026-10-07'

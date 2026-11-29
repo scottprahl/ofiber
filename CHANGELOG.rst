@@ -13,6 +13,8 @@ Unreleased
 * set fail_under = 100 in [tool.coverage.report] so make coverage fails if coverage drops below 100%
 * add py315 to the black target-version list in pyproject.toml
 * point the pyproject.toml Changelog URL at the root CHANGELOG.rst instead of the nonexistent docs/CHANGELOG.rst
+* explain in the README.rst Citation section how to cite a specific release by its Zenodo version DOI
+* add the same concept-DOI and version-DOI guidance to the CITATION.cff message
 
 1.0.1 (2026-10-07)
 ------------------
