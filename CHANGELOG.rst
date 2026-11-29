@@ -15,6 +15,8 @@ Unreleased
 * point the pyproject.toml Changelog URL at the root CHANGELOG.rst instead of the nonexistent docs/CHANGELOG.rst
 * explain in the README.rst Citation section how to cite a specific release by its Zenodo version DOI
 * add the same concept-DOI and version-DOI guidance to the CITATION.cff message
+* remove the stray --- line from README.rst, rename its Documentation and Examples heading to Documentation, and link the MIT License
+* make the README.rst citation and BibTeX titles match the CITATION.cff title
 
 1.0.1 (2026-10-07)
 ------------------

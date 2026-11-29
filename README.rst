@@ -74,14 +74,14 @@ Or with ``conda`` from conda-forge::
     conda install -c conda-forge ofiber
 
 
-Documentation and Examples
----------------------------
+Documentation
+-------------
 
 Comprehensive user documentation, theory notes, and executable Jupyter examples are available at:
 
 📄 https://ofiber.readthedocs.io
 
-or use immediately in your browser via the JupyterLite button below
+or try the notebooks immediately in your browser with JupyterLite:
 
     |lite-badge|
 
@@ -126,7 +126,7 @@ Citation
 
 If you use ``ofiber`` in academic, instructional, or applied technical work, please cite:
 
-Prahl, S. (2026). *ofiber: A Python module for modeling guided-wave light propagation in optical fibers* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.8368598
+Prahl, S. (2026). *ofiber: A Python module for light propagation in optical fibers* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.8368598
 
 BibTeX
 ^^^^^^
@@ -135,7 +135,7 @@ BibTeX
 
    @software{ofiber_prahl_2026,
      author    = {Scott Prahl},
-     title     = {ofiber: A Python module for modeling guided-wave light propagation in optical fibers},
+     title     = {ofiber: A Python module for light propagation in optical fibers},
      year      = {2026},
      version   = {1.0.1},
      doi       = {10.5281/zenodo.8368598},
@@ -148,9 +148,7 @@ Zenodo also assigns a separate DOI to every release. To cite the exact version y
 choose it from the version list on the `Zenodo record <https://doi.org/10.5281/zenodo.8368598>`_
 and use that DOI instead.
 
----
-
 License
 -------
 
-``ofiber`` is released under the MIT License.
+``ofiber`` is released under the `MIT License <https://github.com/scottprahl/ofiber/blob/main/LICENSE.txt>`_.
