@@ -97,11 +97,11 @@ Homepage = "https://github.com/scottprahl/ofiber"
 Documentation = "https://ofiber.readthedocs.io"
 Source = "https://github.com/scottprahl/ofiber"
 Tracker = "https://github.com/scottprahl/ofiber/issues"
-Changelog = "https://github.com/scottprahl/ofiber/blob/main/docs/CHANGELOG.rst"
+Changelog = "https://github.com/scottprahl/ofiber/blob/main/CHANGELOG.rst"
 
 [tool.black]
 line-length = 120
-target-version = ["py311", "py312", "py313", "py314"]
+target-version = ["py311", "py312", "py313", "py314", "py315"]
 
 [tool.pylint]
 disable = [
@@ -123,6 +123,9 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
+# The whole package is covered, so hold it there.  Never lower this to make a run
+# pass; add the test the new code needs instead.
+fail_under = 100
 exclude_also = [
     "if __name__ == .__main__.:",
 ]

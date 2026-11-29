@@ -8,6 +8,11 @@ Unreleased
 * run the pypi.yaml pre-publish tests on Python 3.11 and 3.14 instead of 3.10 and 3.14
 * add the Programming Language :: Python :: 3.15 classifier to pyproject.toml
 * group README.rst badges into a Testing/Package/Documentation/Explore table and add a supported-Python-versions badge
+* restyle README.rst badges to match miepython: uniform 4c1 color, shields.io DOI badge, license moved to the Documentation row, and github-badge dropped
+* add a coverage job to test.yaml that publishes coverage.json to the badges branch, and a coverage badge to README.rst
+* set fail_under = 100 in [tool.coverage.report] so make coverage fails if coverage drops below 100%
+* add py315 to the black target-version list in pyproject.toml
+* point the pyproject.toml Changelog URL at the root CHANGELOG.rst instead of the nonexistent docs/CHANGELOG.rst
 
 1.0.1 (2026-10-07)
 ------------------

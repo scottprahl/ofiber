@@ -1,52 +1,53 @@
-.. |pypi-badge| image:: https://img.shields.io/pypi/v/ofiber?color=68CA66
-   :target: https://pypi.org/project/ofiber/
-   :alt: PyPI
-
-.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/ofiber?color=68CA66&logo=python&logoColor=white
-   :target: https://pypi.org/project/ofiber/
-   :alt: Supported Python versions
-
-.. |github-badge| image:: https://img.shields.io/github/v/tag/scottprahl/ofiber?label=github&color=68CA66
-   :target: https://github.com/scottprahl/ofiber
-   :alt: GitHub
-
-.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/ofiber?label=conda&color=68CA66
-   :target: https://github.com/conda-forge/ofiber-feedstock
-   :alt: Conda
-
-.. |doi-badge| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.8368598.svg
-   :target: https://doi.org/10.5281/zenodo.8368598
-   :alt: DOI
-
-.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/ofiber?color=68CA66
-   :target: https://github.com/scottprahl/ofiber/blob/main/LICENSE.txt
-   :alt: License
-
 .. |test-badge| image:: https://github.com/scottprahl/ofiber/actions/workflows/test.yaml/badge.svg
    :target: https://github.com/scottprahl/ofiber/actions/workflows/test.yaml
    :alt: Testing
 
-.. |readthedocs-badge| image:: https://readthedocs.org/projects/ofiber/badge?color=68CA66
-   :target: https://ofiber.readthedocs.io
-   :alt: Documentation
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/ofiber/badges/coverage.json
+   :target: https://github.com/scottprahl/ofiber/actions/workflows/test.yaml
+   :alt: Coverage
 
-.. |downloads-badge| image:: https://img.shields.io/pypi/dm/ofiber?color=68CA66
+.. |pypi-badge| image:: https://img.shields.io/pypi/v/ofiber?color=4c1
+   :target: https://pypi.org/project/ofiber/
+   :alt: PyPI
+
+.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/ofiber?color=4c1
+   :target: https://pypi.org/project/ofiber/
+   :alt: Python versions
+
+.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/ofiber?label=conda&color=4c1
+   :target: https://github.com/conda-forge/ofiber-feedstock
+   :alt: Conda
+
+.. |downloads-badge| image:: https://img.shields.io/pypi/dm/ofiber?color=4c1
    :target: https://pypi.org/project/ofiber/
    :alt: Downloads
 
-.. |lite| image:: https://img.shields.io/badge/try-JupyterLite-68CA66.svg
+.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/ofiber?color=4c1
+   :target: https://github.com/scottprahl/ofiber/blob/main/LICENSE.txt
+   :alt: License
+
+.. |readthedocs-badge| image:: https://readthedocs.org/projects/ofiber/badge
+   :target: https://ofiber.readthedocs.io
+   :alt: Docs
+
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.8368598-4c1
+   :target: https://doi.org/10.5281/zenodo.8368598
+   :alt: DOI
+
+.. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
    :target: https://scottprahl.github.io/ofiber/
-   :alt: Try Online
+   :alt: Try JupyterLite
+
 
 ofiber
-=======
+======
 
-=================  ==============================================================================================
-**Testing**        |test-badge|
-**Package**        |pypi-badge| |pyversions-badge| |conda-badge| |downloads-badge| |license-badge| |github-badge|
-**Documentation**  |readthedocs-badge| |doi-badge|
-**Explore**        |lite|
-=================  ==============================================================================================
+=================  =====================================================================
+**Testing**        |test-badge| |coverage-badge|
+**Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
+**Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
+**Explore**        |lite-badge|
+=================  =====================================================================
 
 ``ofiber`` is a Python library for analyzing guided-wave propagation in optical fibers and related dielectric waveguiding structures.
 It provides analytical and numerical tools for mode analysis, dispersion engineering, and far-field radiation modeling.
@@ -82,7 +83,7 @@ Comprehensive user documentation, theory notes, and executable Jupyter examples 
 
 or use immediately in your browser via the JupyterLite button below
 
-    |lite|
+    |lite-badge|
 
 Examples
 --------
