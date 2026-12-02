@@ -1,7 +1,7 @@
-"""Update CITATION.cff and README.rst citation block from latest GitHub release.
+"""Update CITATION.cff and README.rst from the triggering GitHub release.
 
-- Fetches the latest release date from GitHub for USERNAME/REPO.
-- Reads the version from REPO/__init__.py (__version__ variable).
+- Reads the tag and publication date from the GitHub release event.
+- Verifies that the tag matches __version__ in the tagged source.
 - Updates:
     * CITATION.cff:
         - date-released  <- from GitHub latest release
@@ -20,65 +20,59 @@ The Zenodo DOI and URL are assumed to be stable and are not modified.
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import subprocess
 from pathlib import Path
 
-import requests
 import yaml
 
 # --------------------------------------------------------------------
-# Configuration: change REPO per project
+# Configuration
 # --------------------------------------------------------------------
-USERNAME = "scottprahl"
-REPO = "ofiber"  # <-- only change this per repo
-
-GITHUB_API_URL = f"https://api.github.com/repos/{USERNAME}/{REPO}/releases/latest"
-
-HEADERS = {
-    "User-Agent": f"{REPO}-citation-updater",
-    "Accept": "application/vnd.github+json",
-}
+REPO = "ofiber"
 
 
-def get_release_date() -> tuple[str, str]:
-    """Return (release_date, year) from the latest GitHub release."""
-    response = requests.get(GITHUB_API_URL, timeout=10, headers=HEADERS)
-    response.raise_for_status()
-    release_info = response.json()
-
-    rel_date = release_info["published_at"].split("T")[0]  # e.g. "2025-11-17"
-    rel_year = rel_date.split("-")[0]
-    tag_version = release_info.get("tag_name", "").lstrip("v")
-
-    print(
-        f"GitHub latest release → tag: {release_info.get('tag_name')}, "
-        f"version (from tag): {tag_version}, date: {rel_date}"
-    )
-    return rel_date, rel_year
-
-
-def get_code_version() -> str:
-    """Extract __version__ from REPO/__init__.py."""
-    init_path = Path(REPO) / "__init__.py"
-    if not init_path.exists():
-        raise FileNotFoundError(f"{init_path} not found; cannot read __version__")
-
-    content = init_path.read_text(encoding="utf-8")
+def _version_from_source(content: str) -> str:
+    """Extract __version__ from package source text."""
     m = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]", content)
     if not m:
-        raise RuntimeError(f"Could not find __version__ = 'x.y.z' in {init_path}")
-    ver = m.group(1).strip()
-    print(f"Version from {init_path} → {ver}")
-    return ver
+        raise RuntimeError("Could not find __version__ in tagged ofiber/__init__.py")
+    return m.group(1).strip()
+
+
+def get_release_details() -> tuple[str, str, str]:
+    """Return date, year, and version from the release event and tagged source."""
+    event_path = Path(os.environ["GITHUB_EVENT_PATH"])
+    release = json.loads(event_path.read_text(encoding="utf-8"))["release"]
+    tag = release["tag_name"]
+    published_at = release["published_at"]
+    if not tag or not published_at:
+        raise ValueError("Release event is missing a tag or publication date")
+
+    source = subprocess.run(
+        ["git", "show", f"refs/tags/{tag}:{REPO}/__init__.py"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    version = _version_from_source(source)
+    if tag.removeprefix("v") != version:
+        raise ValueError(f"Release tag {tag} does not match tagged package version {version}")
+
+    release_date = published_at.split("T", maxsplit=1)[0]
+    year = release_date.split("-", maxsplit=1)[0]
+    print(f"GitHub release {tag} → version {version}, date {release_date}")
+    return release_date, year, version
 
 
 def main() -> None:
-    """Update CITATION.cff and README.rst from latest release."""
+    """Update CITATION.cff and README.rst from the triggering release."""
     # --------------------------------------------------------------------
     # Get data
     # --------------------------------------------------------------------
-    release_date, year = get_release_date()
-    version = get_code_version()
+    release_date, year, version = get_release_details()
 
     # --------------------------------------------------------------------
     # Update CITATION.cff

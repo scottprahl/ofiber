@@ -63,7 +63,7 @@ help:
 	@echo "Test Targets:"
 	@echo "  test           - Run pytest on python files"
 	@echo "  coverage       - Run unit tests and report $(PACKAGE) coverage"
-	@echo "  note-test      - Test all notebooks for errors"
+	@echo "  note-test      - Execute notebooks and check committed outputs"
 	@echo ""
 	@echo "Packaging Targets:"
 	@echo "  rcheck         - Distribution release checks"
@@ -132,6 +132,8 @@ readme:
 # black runs first so the committed outputs belong to the formatted source.
 # It rewrites cell source only, leaving outputs and execution counts alone,
 # and it reads line-length from pyproject.toml like every other black run.
+# If note-test reports changed output, use this target with NOTEBOOKS set to the
+# affected file, review the diff, and commit the refreshed notebook.
 .PHONY: update-notebooks
 update-notebooks:
 	@echo "==> Formatting $(NOTEBOOKS) with black"

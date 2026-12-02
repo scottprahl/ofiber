@@ -5,7 +5,6 @@ name: Publish to PyPI
 on:
   release:
     types: [published]
-  workflow_dispatch:
 
 jobs:
   # nothing reaches PyPI unless the tests pass first
@@ -60,6 +59,28 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install build
           python -m build
+
+      - name: Install and verify the wheel to be published
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/wheel-install" dist/*.whl
+          cd "$RUNNER_TEMP"
+          PYTHONPATH="$RUNNER_TEMP/wheel-install" python -c '
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import ofiber
+
+          expected = os.environ["RELEASE_TAG"].removeprefix("v")
+          installed = metadata.version("ofiber")
+          assert installed == expected == ofiber.__version__, (
+              f"tag {expected}, wheel {installed}, code {ofiber.__version__}"
+          )
+          installed_path = Path(os.environ["RUNNER_TEMP"]) / "wheel-install"
+          assert Path(ofiber.__file__).is_relative_to(installed_path)
+          print(f"Verified installed ofiber wheel {installed}")
+          '
 
       - name: Publish package to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1

@@ -149,12 +149,34 @@ jobs:
         with:
           python-version: '3.14'
 
-      # the notebooks are the documentation, so one that stops running is a
-      # broken readthedocs build waiting to happen
+      # The notebooks are documentation. Test execution and committed outputs.
       - name: Install package and notebook machinery
         run: |
-          pip install pytest nbformat nbconvert ipykernel
+          pip install pytest nbformat nbconvert ipykernel Pillow
           pip install -e .
 
       - name: Run every notebook
         run: pytest --verbose tests/test_all_notebooks.py
+
+  docs:
+    runs-on: ubuntu-latest
+    name: Build documentation
+    env:
+      MPLBACKEND: Agg
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Install package and documentation dependencies
+        run: python -m pip install -e '.[docs]'
+
+      - name: Build Sphinx HTML without warnings
+        run: >-
+          sphinx-build -b html -W --keep-going
+          docs "$RUNNER_TEMP/ofiber-docs"

@@ -6,17 +6,18 @@ name: Update Citation
 on:
   release:
     types: [published]
-  workflow_dispatch:
 
 jobs:
   update-citation:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event.release.target_commitish || github.ref }}
+          ref: main
 
       - name: Install python
         uses: actions/setup-python@v7
@@ -25,18 +26,20 @@ jobs:
 
       - name: Install dependencies needed for update_citation.py
         run: |
-          pip install requests PyYAML
+          pip install PyYAML
 
       - name: Update CITATION.cff and README.rst
         run: |
           python .github/scripts/update_citation.py
 
-      - name: Commit and Push CITATION.cff Update
+      - name: Commit and push citation update
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git diff --exit-code || (
+          if ! git diff --quiet -- CITATION.cff README.rst; then
             git add CITATION.cff README.rst &&
-            git commit -m "Update CITATION.cff with latest release date" &&
-            git push origin HEAD:${{ github.event.release.target_commitish || github.ref_name }}
-          )
+            git commit -m "Update citation for $RELEASE_TAG" &&
+            git push origin HEAD:main
+          fi

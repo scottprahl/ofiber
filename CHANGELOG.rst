@@ -3,24 +3,19 @@ Changelog
 
 Unreleased
 ----------
-* drop Python 3.10 support: requires-python is now >=3.11 and the 3.10 classifier is removed
-* test on Python 3.11 through 3.14 in test.yaml, with a non-blocking Python 3.15 preview job
-* run the pypi.yaml pre-publish tests on Python 3.11 and 3.14 instead of 3.10 and 3.14
-* add the Programming Language :: Python :: 3.15 classifier to pyproject.toml
-* group README.rst badges into a Testing/Package/Documentation/Explore table and add a supported-Python-versions badge
-* restyle README.rst badges to match miepython: uniform 4c1 color, shields.io DOI badge, license moved to the Documentation row, and github-badge dropped
-* add a coverage job to test.yaml that publishes coverage.json to the badges branch, and a coverage badge to README.rst
-* set fail_under = 100 in [tool.coverage.report] so make coverage fails if coverage drops below 100%
-* add py315 to the black target-version list in pyproject.toml
-* point the pyproject.toml Changelog URL at the root CHANGELOG.rst instead of the nonexistent docs/CHANGELOG.rst
-* explain in the README.rst Citation section how to cite a specific release by its Zenodo version DOI
-* add the same concept-DOI and version-DOI guidance to the CITATION.cff message
-* remove the stray --- line from README.rst, rename its Documentation and Examples heading to Documentation, and link the MIT License
-* make the README.rst citation and BibTeX titles match the CITATION.cff title
 * fix _FF_polar_x() returning nan at the removable far-field singularity
 * let LP_mode_values() find every guided radial mode instead of stopping at nine
 * exclude cutoff modes from parabolic_propagation_constants()
 * let first_derivative() handle two-sample inputs
+* drop Python 3.10 support: add Python 3.15 support
+* test on Python 3.11 through 3.15 in test.yaml
+* add a coverage job to test.yaml that publishes coverage.json to the badges branch, and a coverage badge to README.rst
+* improve README.rst
+* correct release.txt to use CHANGELOG.rst and derive the release tag from ofiber.__version__
+* update citation.yaml from the triggering release and grant write permission for its commit
+* install and verify the built wheel and release tag before pypi.yaml publishes
+* build Sphinx documentation with warnings as errors in test.yaml
+* check committed notebook outputs against executed results in test_all_notebooks.py
 
 1.0.1 (2026-10-07)
 ------------------

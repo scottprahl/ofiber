@@ -1,30 +1,31 @@
 # Releasing a new version
 
-# make sure things are not broken and that files match up
+# Update ofiber.__version__ in ofiber/__init__.py and move the Unreleased
+# entries in CHANGELOG.rst under a heading for the new version and date.
+# Review the changes since the previous tag with: git shortlog <previous-tag>..HEAD
+
+# Verify the final source, package, notebooks, and documentation.
   make rcheck
 
-# update the version in ofiber/__init__.py 
-  git commit -m 'update version' ofiber/__init__.py
-
-# update CHANGELOG.txt  `git shortlog 0.9.0..HEAD`
-  git commit -m 'update recent changes' CHANGELOG.txt
+# Commit and push the release source before creating its tag.
+  git add ofiber/__init__.py CHANGELOG.rst
+  git commit -m 'prepare release'
   git push
 
-# deploy JupyterLite files
-  make realclean
-  make lite
+# Publish the JupyterLite site. This target builds it before deploying it.
   make lite-deploy
 
-# create release tag on github
-  git tag 1.0.1
-  git push origin 1.0.1
+# Tag the version in the source; use the same tag when publishing the GitHub
+# release. The PyPI workflow checks that the tag matches the built wheel.
+  VERSION=$(uv run python -c 'import ofiber; print(ofiber.__version__)')
+  git tag "$VERSION"
+  git push origin "$VERSION"
 
-# manually publish release at
-  open https://github.com/scottprahl/ofiber
-  
-# verify github action success
+# Publish a release for the new tag at https://github.com/scottprahl/ofiber/releases/new
+# Verify the PyPI and citation workflows, the package page, and the docs.
+# The citation workflow updates CITATION.cff and README.rst on main.
   open https://pypi.org/project/ofiber/
   open https://ofiber.readthedocs.io
-  
-# wait for feedstock update
+
+# Wait for the conda-forge feedstock update.
   open https://github.com/conda-forge/ofiber-feedstock

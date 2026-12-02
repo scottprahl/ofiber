@@ -85,6 +85,7 @@ dev = [
   "jupyterlab",
   "nbconvert",
   "nbformat",
+  "Pillow",
 ]
 
 lite = [
