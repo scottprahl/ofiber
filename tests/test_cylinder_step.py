@@ -489,6 +489,25 @@ def test_far_field_irradiance_is_positive():
     assert np.all(ofiber.FF_polar_irradiance_x(1.0, theta, 0, 1.55e-6, 4e-6, V, b) >= 0)
 
 
+@pytest.mark.parametrize("ell", [0, 1])
+def test_far_field_is_finite_at_the_removable_singularity(ell):
+    """The far-field transform must agree with nearby angles when kasin=V*sqrt(1-b)."""
+    V = 3.0
+    b = ofiber.LP_mode_value(V, ell, 1)
+    lambda0 = 1.55e-6
+    a = 4e-6
+    ka = 2 * np.pi * a / lambda0
+    kasin = V * np.sqrt(1 - b)
+    theta = np.arcsin(kasin / ka)
+    # pylint: disable=protected-access
+    center = ofiber.cylinder_step._FF_polar_x(kasin, V, ell, b)
+    sides = ofiber.cylinder_step._FF_polar_x(kasin + np.array([-1e-5, 1e-5]), V, ell, b)
+    assert np.isfinite(center)
+    assert np.allclose(center, sides, rtol=2e-4)
+    assert np.isfinite(ofiber.FF_irradiance_x(1.0, theta, 0.0, ell, lambda0, a, V, b))
+    assert np.isfinite(ofiber.FF_polar_irradiance_x(1.0, theta, ell, lambda0, a, V, b))
+
+
 def test_far_field_irradiance_falls_off_with_distance():
     """Verify the inverse square dependence on range."""
     V = 3.0
@@ -706,15 +725,14 @@ def test_far_field_node_reports_a_failed_search(monkeypatch):
         ofiber.FF_node_polar_angle(6.5, 0, 1)
 
 
-def test_all_nine_searched_radial_modes_can_be_found():
+def test_all_guided_radial_modes_can_be_found_beyond_nine():
     """
-    Verify LP_mode_values fills its search range when every mode is guided.
-
-    The loop only looks for nine radial modes, so a V above the LP09 cutoff
-    exhausts it without ever hitting the break.
+    Verify LP_mode_values continues past the ninth radial mode at high V.
     """
-    all_b = ofiber.LP_mode_values(26.0, 0)
-    assert len(all_b) == 9
+    all_b = ofiber.LP_mode_values(40.0, 0)
+    assert len(all_b) > 9
+    assert all_b[9] == pytest.approx(ofiber.LP_mode_value(40.0, 0, 10))
+    assert ofiber.LP_mode_value(40.0, 0, len(all_b) + 1) is None
     assert np.all(np.diff(all_b) < 0)
 
 

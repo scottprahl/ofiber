@@ -17,6 +17,10 @@ Unreleased
 * add the same concept-DOI and version-DOI guidance to the CITATION.cff message
 * remove the stray --- line from README.rst, rename its Documentation and Examples heading to Documentation, and link the MIT License
 * make the README.rst citation and BibTeX titles match the CITATION.cff title
+* fix _FF_polar_x() returning nan at the removable far-field singularity
+* let LP_mode_values() find every guided radial mode instead of stopping at nine
+* exclude cutoff modes from parabolic_propagation_constants()
+* let first_derivative() handle two-sample inputs
 
 1.0.1 (2026-10-07)
 ------------------

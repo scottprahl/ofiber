@@ -139,6 +139,11 @@ def test_first_derivative_is_exact_for_a_straight_line():
     assert np.allclose(ofiber.first_derivative(x, 3 * x + 1), 3.0)
 
 
+def test_first_derivative_handles_two_samples():
+    """A pair of samples has one difference, which supplies both output slopes."""
+    assert np.allclose(ofiber.first_derivative([0.0, 2.0], [1.0, 7.0]), [3.0, 3.0])
+
+
 def test_first_derivative_of_a_quadratic_carries_the_expected_offset():
     """
     Verify the forward difference of x**2 is 2x + dx.

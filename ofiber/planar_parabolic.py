@@ -92,10 +92,15 @@ def parabolic_propagation_constants(lambda0, n1, a, V):
     """
     k = 2 * np.pi * n1 / lambda0
     gamma = np.sqrt(V) / a
-    modes = int(np.floor(((k / gamma) ** 2 - 1) / 2)) + 1
+    modes = int(np.ceil(((k / gamma) ** 2 - 1) / 2))
 
     if modes < 1:
         return np.array([])
+
+    # The cutoff mode has beta=0 and is not guided.  Check the radicand too,
+    # since rounding near an integer mode count can include that boundary.
+    while modes and k**2 - gamma**2 * (2 * modes - 1) <= 0:
+        modes -= 1
 
     betas = np.empty(modes)
     for mode in range(modes):

@@ -121,6 +121,19 @@ def test_mode_count_matches_the_guided_condition():
     assert len(betas) == expected
 
 
+@pytest.mark.parametrize("ka, cutoff_mode", [(2, 1), (10, 10)])
+def test_mode_at_cutoff_is_excluded(ka, cutoff_mode):
+    """The strict guided-mode condition excludes a zero or imaginary beta."""
+    lambda0 = 1e-6
+    n1 = 1.5
+    a = ka * lambda0 / (2 * np.pi * n1)
+    V = ka**2 / (2 * cutoff_mode + 1)
+    betas = ofiber.parabolic_propagation_constants(lambda0, n1, a, V)
+    assert len(betas) == cutoff_mode
+    assert np.all(np.isfinite(betas))
+    assert np.all(betas > 0)
+
+
 def test_every_returned_propagation_constant_is_guided():
     """Verify all the betas are real, positive and below the axial wavenumber."""
     betas = ofiber.parabolic_propagation_constants(LAMBDA0, N1, HALF_THICKNESS, V_PARAM)

@@ -56,7 +56,8 @@ def first_derivative(x, f):
         df/dx, the same length as f
     """
     deriv = np.diff(f, n=1)
-    deriv = np.append(deriv, 2 * deriv[-1] - deriv[-2])
+    last = deriv[-1] if len(deriv) == 1 else 2 * deriv[-1] - deriv[-2]
+    deriv = np.append(deriv, last)
     dx = x[1] - x[0]
     return deriv / dx
 

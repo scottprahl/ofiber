@@ -258,14 +258,16 @@ def LP_mode_values(V, ell):
     Returns:
         array of normalized propagation constant for mode ell  [-]
     """
-    all_b = np.array([])
-    for em in range(1, 10):
+    all_b = []
+    em = 1
+    while True:
         b = LP_mode_value(V, ell, em)
         if b is None:
             break
-        all_b = np.append(all_b, b)
+        all_b.append(b)
+        em += 1
 
-    return all_b
+    return np.asarray(all_b)
 
 
 def plot_LP_modes(V, ell):
@@ -776,7 +778,17 @@ def _FF_polar_x(kasin, V, ell, b):
     )
     Fldenom = (Vb**2 - kasin**2) * (V**2 * b + kasin**2)
 
-    return Flnumer / Fldenom
+    # Both factors vanish at kasin=Vb.  The far-field transform is continuous
+    # there, so use the limit from differentiating numerator and denominator.
+    numerator_slope = (
+        special.jv(ell1, Vb)
+        + Vb * special.jvp(ell1, Vb)
+        - Vb * special.jv(ell1, Vb) * special.jvp(ell, Vb) / special.jv(ell, Vb)
+    )
+    limit = numerator_slope / (-2 * Vb * V**2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        result = Flnumer / Fldenom
+    return np.where(np.isclose(kasin, Vb, rtol=1e-8, atol=0), limit, result)
 
 
 def FF_irradiance_x(r, theta, phi, ell, lambda0, a, V, b):
