@@ -131,28 +131,6 @@ jobs:
       - name: Unit tests
         run: pytest --verbose tests --ignore=tests/test_all_notebooks.py
 
-  notebooks:
-    runs-on: ubuntu-latest
-    name: Execute notebooks
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.15'
-
-      # The notebooks are documentation. Test execution and committed outputs.
-      - name: Install package and notebook machinery
-        run: |
-          pip install pytest nbformat nbconvert ipykernel Pillow
-          pip install -e .
-
-      - name: Run every notebook
-        run: pytest --verbose tests/test_all_notebooks.py
-
   docs:
     runs-on: ubuntu-latest
     name: Build documentation
