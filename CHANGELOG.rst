@@ -16,6 +16,9 @@ Unreleased
 * install and verify the built wheel and release tag before pypi.yaml publishes
 * build Sphinx documentation with warnings as errors in test.yaml
 * check committed notebook outputs against executed results in test_all_notebooks.py
+* install PyYAML in test.yaml and pypi.yaml for the citation regression tests
+* require Python 3.15 test results in test.yaml and pypi.yaml now that 3.15 is stable
+* remove Python 3.14 from CI tests and use 3.15 for the remaining workflow jobs
 
 1.0.1 (2026-10-07)
 ------------------

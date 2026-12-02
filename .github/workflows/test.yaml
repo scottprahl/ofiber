@@ -21,7 +21,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       # make lint drives black, ruff, pylint, rstcheck and yamllint through
       # uv, so the versions match what the Makefile uses locally.
@@ -51,7 +51,7 @@ jobs:
 
       - name: Measure unit-test coverage
         env:
-          UV_PYTHON: "3.14"
+          UV_PYTHON: "3.15"
         run: make coverage
 
       # The README badge reads a shields.io endpoint file from the orphan
@@ -59,7 +59,7 @@ jobs:
       - name: Publish the coverage badge
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          UV_PYTHON: "3.14"
+          UV_PYTHON: "3.15"
         run: |
           pct=$(uv run --extra dev coverage report --format=total \
             --fail-under=0)
@@ -93,16 +93,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     name: Build and test
 
-    # 3.15 is a preview until numpy, scipy and matplotlib ship wheels for it,
-    # so a failure there is reported without failing the workflow
-    continue-on-error: ${{ matrix.python-version == '3.15' }}
-
     strategy:
       # let every platform report, rather than cancelling the rest on a failure
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
+        python-version: ['3.11', '3.12', '3.13', '3.15']
 
     env:
       # importing ofiber imports matplotlib.pyplot, which would otherwise pick a
@@ -123,11 +119,10 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-          allow-prereleases: true
 
       - name: Install package and dependencies
         run: |
-          pip install pytest
+          pip install pytest PyYAML
           pip install -e .  # current package in editable mode
 
       - name: Check dependency consistency
@@ -147,7 +142,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       # The notebooks are documentation. Test execution and committed outputs.
       - name: Install package and notebook machinery
@@ -171,7 +166,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: Install package and documentation dependencies
         run: python -m pip install -e '.[docs]'
