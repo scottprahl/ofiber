@@ -128,6 +128,10 @@ If you use ``ofiber`` in academic, instructional, or applied technical work, ple
 
 Prahl, S. (2026). *ofiber: A Python module for light propagation in optical fibers* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.8368598
 
+To cite the specific software version you used, choose its DOI from the Versions list on the
+`Zenodo record <https://doi.org/10.5281/zenodo.8368598>`_. That DOI covers
+all versions.
+
 BibTeX
 ^^^^^^
 
@@ -143,10 +147,6 @@ BibTeX
      publisher = {Zenodo}
    }
 
-The DOI above is the Zenodo concept DOI, which always resolves to the newest release.
-Zenodo also assigns a separate DOI to every release. To cite the exact version you used,
-choose it from the version list on the `Zenodo record <https://doi.org/10.5281/zenodo.8368598>`_
-and use that DOI instead.
 
 License
 -------

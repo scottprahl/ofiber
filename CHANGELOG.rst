@@ -19,6 +19,7 @@ Unreleased
 * install PyYAML in test.yaml and pypi.yaml for the citation regression tests
 * require Python 3.15 test results in test.yaml and pypi.yaml now that 3.15 is stable
 * remove Python 3.14 from CI tests and use 3.15 for the remaining workflow jobs
+* clarify version and all-version Zenodo DOIs in CITATION.cff and README.rst
 
 1.0.1 (2026-10-07)
 ------------------
