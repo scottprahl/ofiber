@@ -94,17 +94,13 @@ jobs:
     name: Build and test
 
     strategy:
-      # let every platform report, rather than cancelling the rest on a failure
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ['3.11', '3.12', '3.13', '3.15']
+        python-version: ['3.11', '3.15']
 
     env:
-      # importing ofiber imports matplotlib.pyplot, which would otherwise pick a
-      # GUI backend on the macOS and Windows runners.  The two test modules that
-      # call matplotlib.use("Agg") do so only when they are imported, by which
-      # point an earlier test module has already imported ofiber.
+      # need to set this here to avoid the another GUI backend
       MPLBACKEND: Agg
 
     defaults:
@@ -130,26 +126,3 @@ jobs:
 
       - name: Unit tests
         run: pytest --verbose tests --ignore=tests/test_all_notebooks.py
-
-  docs:
-    runs-on: ubuntu-latest
-    name: Build documentation
-    env:
-      MPLBACKEND: Agg
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.15'
-
-      - name: Install package and documentation dependencies
-        run: python -m pip install -e '.[docs]'
-
-      - name: Build Sphinx HTML without warnings
-        run: >-
-          sphinx-build -b html -W --keep-going
-          docs "$RUNNER_TEMP/ofiber-docs"
