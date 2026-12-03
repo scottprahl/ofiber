@@ -1,8 +1,8 @@
 Changelog
 ==========
 
-Unreleased
-----------
+1.0.2 (2026-12-03)
+------------------
 * fix _FF_polar_x() returning nan at the removable far-field singularity
 * let LP_mode_values() find every guided radial mode instead of stopping at nine
 * exclude cutoff modes from parabolic_propagation_constants()
