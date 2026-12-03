@@ -1,24 +1,24 @@
 {
   "ofiber": {
     "releases": {
-      "0.9.1": [
+      "1.0.2": [
         {
           "comment_text": "",
           "digests": {
-            "md5": "f1d1e2aafbbc6b3d8114beb5a45561eb",
-            "sha256": "bb4a3baa64a830e89bb5df94e50e563d92900763ecd24d98b6402f082b91451d"
+            "md5": "b2f789106265ab46da2a333b562b2c6b",
+            "sha256": "26ab320130ac81b5d6c973d1bbe44251f92fb6c9146b7658823ec5067deb40a5"
           },
           "downloads": -1,
-          "filename": "ofiber-0.9.1-py3-none-any.whl",
+          "filename": "ofiber-1.0.2-py3-none-any.whl",
           "has_sig": false,
-          "md5_digest": "f1d1e2aafbbc6b3d8114beb5a45561eb",
+          "md5_digest": "b2f789106265ab46da2a333b562b2c6b",
           "packagetype": "bdist_wheel",
           "python_version": "py3",
-          "requires_python": ">=3.10",
-          "size": 31935,
-          "upload_time": "2026-02-22T21:04:25.357684Z",
-          "upload_time_iso_8601": "2026-02-22T21:04:25.357684Z",
-          "url": "./ofiber-0.9.1-py3-none-any.whl",
+          "requires_python": ">=3.11",
+          "size": 36389,
+          "upload_time": "2026-12-03T17:32:45.698634Z",
+          "upload_time_iso_8601": "2026-12-03T17:32:45.698634Z",
+          "url": "./ofiber-1.0.2-py3-none-any.whl",
           "yanked": false,
           "yanked_reason": null
         }
