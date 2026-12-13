@@ -126,7 +126,7 @@ Citation
 
 If you use ``ofiber`` in academic, instructional, or applied technical work, please cite:
 
-Prahl, S. (2026). *ofiber: A Python module for light propagation in optical fibers* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.8368598
+Prahl, S. (2026). *ofiber: A Python module for light propagation in optical fibers* (Version 1.0.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.8368598
 
 To cite the specific software version you used, choose its DOI from the Versions list on the
 `Zenodo record <https://doi.org/10.5281/zenodo.8368598>`_. That DOI covers
@@ -141,7 +141,7 @@ BibTeX
      author    = {Scott Prahl},
      title     = {ofiber: A Python module for light propagation in optical fibers},
      year      = {2026},
-     version   = {1.0.1},
+     version   = {1.0.2},
      doi       = {10.5281/zenodo.8368598},
      url       = {https://github.com/scottprahl/ofiber},
      publisher = {Zenodo}
