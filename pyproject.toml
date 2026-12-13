@@ -64,6 +64,7 @@ dev = [
   # Testing
   "pytest",
   "pytest-cov",
+  "physverify",  # convergence tests in test_verification.py, run by make physverify
 
   # Lint / QA
   "ruff",
@@ -118,6 +119,11 @@ exclude = ["docs", ".venv"]
 lint.select = ["D", "E", "F", "W"]
 lint.ignore = ["D200", "D212", "F403"]
 lint.pydocstyle.convention = "google"
+
+[tool.pytest.ini_options]
+# physverify tests are run locally by `make physverify`, whose -m overrides this one
+addopts = "-m 'not physverify'"
+markers = ["physverify: convergence-order tests that need the physverify package"]
 
 [tool.coverage.run]
 branch = true

@@ -1,8 +1,8 @@
 Changelog
 ==========
 
-Unreleased
-----------
+1.1.0 (2026-12-13)
+------------------
 * add test_verification.py to check modes, dispersion, rays, losses, and glass data against independent references
 * fix _LP_mode_value() root bracket so LP_mode_value() and LP_mode_values() no longer lose strongly guided modes when V exceeds about 100
 * use scaled Bessel functions in cylinder_step.py so modes, fields, irradiances, PetermannW(), V_d2bV_by_V(), and bending_loss_db() work for V above about 700
@@ -14,6 +14,11 @@ Unreleased
 * correct the bandwidth in the thermal_min_power() docstring to half the bit rate, as in Ghatak eqn 13.33
 * use the bit error rates of Ghatak examples 13.11 and 13.12 in 7-Detectors.ipynb and state which power is printed
 * rename glasses "9.1% P2O2" and "10.5% P2O2" to "9.1% P2O5" and "10.5% P2O5" in ALL_GLASS_NAMES; the old names no longer work in find_glass()
+* test the _K_ratio() and _K_decay() overflow branches in test_cylinder_step.py so make coverage is back to 100%
+* add physverify to the dev extra and a make physverify target for the convergence tests, which other test runs and CI leave out
+* make every uv command in the Makefile use PY_VERSION (3.15), which was set but never used
+* run coverage and physverify in make rcheck, test before building, and drop the duplicate test and dist steps
+* add check_release.py and make release-check, run first by make rcheck, to verify the version and changelog before a release
 
 1.0.2 (2026-12-03)
 ------------------

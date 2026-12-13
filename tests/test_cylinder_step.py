@@ -739,3 +739,56 @@ def test_all_guided_radial_modes_can_be_found_beyond_nine():
 def test_bending_loss_is_nan_without_a_guided_mode():
     """Verify a core too small to guide gives nan rather than a plausible loss."""
     assert np.isnan(ofiber.bending_loss_db(1.46, 0.005, 1e-7, 0.01, 1.55e-6))
+
+
+# --------------------------------------------------------------------------
+# Bessel ratios where K_ell overflows
+# --------------------------------------------------------------------------
+
+
+def _log_K(ell, x):
+    """
+    Evaluate log(K_ell(x)) for large ell from the uniform expansion DLMF 10.41.4.
+
+    Args:
+        ell: order of the Bessel function, large and positive [-]
+        x:   argument of the Bessel function                  [-]
+
+    Returns:
+        logarithm of K_ell(x), with a relative error in K_ell of order 1/ell**3
+    """
+    z = x / ell
+    root = np.sqrt(1 + z**2)
+    t = 1 / root
+    eta = root + np.log(z / (1 + root))
+    u1 = (3 * t - 5 * t**3) / 24
+    u2 = (81 * t**2 - 462 * t**4 + 385 * t**6) / 1152
+    return 0.5 * np.log(np.pi * t / (2 * ell)) - ell * eta + np.log(1 - u1 / ell + u2 / ell**2)
+
+
+def test_bessel_ratio_is_right_where_K_overflows():
+    """Verify K_(ell-1)/K_ell for an array only part of which overflows."""
+    # pylint: disable=protected-access
+    ell, W = 250, np.array([2.0, 5.0, 100.0])
+    assert list(np.isinf(special.kve(ell, W))) == [True, True, False]
+    expected = np.exp(_log_K(ell - 1, W) - _log_K(ell, W))
+    assert ofiber.cylinder_step._K_ratio(ell, W) == pytest.approx(expected, rel=1e-7)
+
+
+def test_bessel_ratio_is_right_for_negative_ell_where_K_overflows():
+    """Verify K_(ell-1)/K_ell for negative ell, where K_(-m) = K_m."""
+    # pylint: disable=protected-access
+    W = 5.0
+    assert np.isinf(special.kve(-250, W))
+    expected = np.exp(_log_K(251, W) - _log_K(250, W))
+    assert ofiber.cylinder_step._K_ratio(-250, W) == pytest.approx(expected, rel=1e-7)
+
+
+@pytest.mark.parametrize("ell", [250, -250])
+def test_cladding_decay_is_right_where_K_overflows(ell):
+    """Verify K_ell(W*r)/K_ell(W) through the cladding for a high-order mode."""
+    # pylint: disable=protected-access
+    W, r = 5.0, np.array([1.0, 1.01, 1.1, 1.5])
+    assert np.isinf(special.kve(ell, W))
+    expected = np.exp(_log_K(250, W * r) - _log_K(250, W))
+    assert ofiber.cylinder_step._K_decay(ell, W, r) == pytest.approx(expected, rel=1e-7)

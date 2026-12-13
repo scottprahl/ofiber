@@ -25,6 +25,7 @@ _site/
 # Documentation
 docs/_build/
 docs/api/
+docs/*pdf
 tests/charts/
 todo.txt
 

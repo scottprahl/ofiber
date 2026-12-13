@@ -3,6 +3,8 @@ GITHUB_USER     := scottprahl
 
 PY_VERSION      ?= 3.15
 UV              ?= uv
+# every uv command below uses this interpreter, unless UV_PYTHON is already set
+export UV_PYTHON ?= $(PY_VERSION)
 RUN             := $(UV) run --extra dev
 RUN_DOCS        := $(UV) run --extra docs
 RUN_LITE        := $(UV) run --extra lite
@@ -37,7 +39,7 @@ UNIT_TESTS      := tests --ignore=tests/test_all_notebooks.py
 COV_OPTS        := --cov=$(PACKAGE) --cov-report=term-missing
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
 
-PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/update_citation.py
+PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/*.py
 BLACK_TARGETS   := $(PYLINT_TARGETS)
 YAML_TARGETS    := .github/workflows/citation.yaml .github/workflows/pypi.yaml .github/workflows/test.yaml .readthedocs.yaml
 RST_TARGETS     := README.rst CHANGELOG.rst $(DOCS_DIR)/index.rst $(DOCS_DIR)/changelog.rst
@@ -63,10 +65,12 @@ help:
 	@echo "Test Targets:"
 	@echo "  test           - Run pytest on python files"
 	@echo "  coverage       - Run unit tests and report $(PACKAGE) coverage"
+	@echo "  physverify     - Run convergence-order tests (local only, not in CI)"
 	@echo "  note-test      - Execute notebooks and check committed outputs"
 	@echo ""
 	@echo "Packaging Targets:"
 	@echo "  rcheck         - Distribution release checks"
+	@echo "  release-check  - Check version and changelog are ready to release"
 	@echo "  manifest-check - Validate MANIFEST"
 	@echo "  pyroma-check   - Validate overall packaging"
 	@echo ""
@@ -99,6 +103,11 @@ test:
 coverage:
 	@$(RM) .coverage
 	$(RUN) pytest $(PYTEST_OPTS) $(COV_OPTS) $(UNIT_TESTS)
+
+# pyproject.toml deselects these tests by default, so test, coverage, and CI skip them
+.PHONY: physverify
+physverify:
+	$(RUN) pytest $(PYTEST_OPTS) -m physverify tests/test_verification.py
 
 .PHONY: note-test
 note-test:
@@ -175,6 +184,11 @@ rst-check:
 ruff-check:
 	$(RUN) ruff check
 
+# standard library only, so --no-project avoids building an environment
+.PHONY: release-check
+release-check:
+	@$(UV) run --no-project python .github/scripts/check_release.py
+
 .PHONY: manifest-check
 manifest-check:
 	$(RUN) check-manifest
@@ -183,18 +197,22 @@ manifest-check:
 pyroma-check:
 	$(RUN) python -m pyroma -d .
 
+# Quick checks come first so a failure shows up before the slow builds.  coverage
+# runs the same tests as test and also enforces 100%, as CI does.  lite goes last:
+# it empties dist/ and rebuilds the sdist and wheel, so no separate dist is needed.
 .PHONY: rcheck
 rcheck:
 	@echo "Running all release checks..."
+	@$(MAKE) release-check
 	@$(MAKE) realclean
 	@$(MAKE) lint
 	@$(MAKE) manifest-check
 	@$(MAKE) pyroma-check
+	@$(MAKE) coverage
+	@$(MAKE) physverify
+	@$(MAKE) note-test
 	@$(MAKE) html
 	@$(MAKE) lite
-	@$(MAKE) dist
-	@$(MAKE) test
-	@$(MAKE) note-test
 	@echo "✅ Release checks complete"
 	
 .PHONY: lite
