@@ -56,6 +56,9 @@ from scipy import special
 # factor through np.log10, so keep this exact rather than rounding it
 _DB_PER_NEPER = 10 / np.log(10)
 
+# K_l(W) is evaluated below as special.kve = exp(W)*K_l(W).  The scaling cancels
+# in ratios, while the unscaled K_l(W) underflows to zero for W above about 700
+
 __all__ = (
     "LP_mode_value",
     "LP_mode_values",
@@ -81,6 +84,62 @@ __all__ = (
     "FF_irradiance_x",
     "FF_node_polar_angle",
 )
+
+
+def _K_ratio(ell, W):
+    """
+    Calculate K_(ell-1)(W) / K_ell(W) without overflow.
+
+    K_ell(W) overflows for large ell and small W, but this ratio does not.  Where
+    that happens, the ratio is built up from K_0/K_1 using the recurrence
+    K_(m+1) = K_(m-1) + (2*m/W) * K_m.
+
+    Args:
+        ell:    order of the denominator (integer)  [-]
+        W:      argument of the Bessel functions    [-]
+
+    Returns:
+        ratio of adjacent modified Bessel functions [-]
+    """
+    K_ell = special.kve(ell, W)
+    overflow = np.isinf(K_ell)
+    with np.errstate(invalid="ignore"):
+        direct = special.kve(ell - 1, W) / K_ell
+    if not np.any(overflow):
+        return direct
+
+    if ell < 0:  # K_(-m) = K_m turns this into the reciprocal of a positive order
+        return 1 / _K_ratio(1 - ell, W)
+
+    ratio = special.kve(0, W) / special.kve(1, W)
+    for m in range(1, int(ell)):
+        ratio = 1 / (ratio + 2 * m / W)
+    return np.where(overflow, ratio, direct)[()]
+
+
+def _K_decay(ell, W, r):
+    """
+    Calculate K_ell(W*r) / K_ell(W) for r>=1 without overflow.
+
+    When K_ell(W) overflows, the ratio is the same one for K_0 multiplied by
+    the growth of K_m/K_(m-1) at W*r relative to W, for every m up to ell.
+
+    Args:
+        ell:    order of the Bessel functions (integer)  [-]
+        W:      argument at the core boundary (scalar)   [-]
+        r:      (radial position)/(core radius), r>=1    [-]
+
+    Returns:
+        cladding field relative to the core boundary     [-]
+    """
+    scale = np.exp(-W * (r - 1))
+    if np.isfinite(special.kve(ell, W)):
+        return special.kve(ell, W * r) / special.kve(ell, W) * scale
+
+    decay = special.kve(0, W * r) / special.kve(0, W) * scale
+    for m in range(1, abs(int(ell)) + 1):
+        decay = decay * _K_ratio(m, W) / _K_ratio(m, W * r)
+    return decay
 
 
 def _LHS_eqn_8_40(b, V, ell):
@@ -118,7 +177,7 @@ def _RHS_eqn_8_40(b, V, ell):
         RHS of equation 8.40                     [-]
     """
     W = V * np.sqrt(b)
-    return -W * special.kn(ell - 1, W) / special.kn(ell, W)
+    return -W * _K_ratio(ell, W)
 
 
 def _cyl_mode_eqn(b, *args):
@@ -175,22 +234,29 @@ def _LP_mode_value(V, ell, em):
     if V <= 0:
         return None  # V must be positive
 
-    abit = 1e-5
+    abit = 1e-5  # smallest b that is considered guided
+    tiny = 1e-9  # relative offset that keeps U away from the poles of eqn 8.40
 
-    # set up bounds for this mode
+    # The root U=V*sqrt(1-b) lies between consecutive zeros of J_ell, which are
+    # poles of the eigenvalue equation.  It approaches the upper one as 1/V, so
+    # the offset is relative to U; a fixed offset in b skips the root at large V.
     jnz = special.jn_zeros(ell, em)
-    lo = max(0, 1 - (jnz[em - 1] / V) ** 2) + abit
+    lo = max(abit, 1 - (jnz[em - 1] * (1 - tiny) / V) ** 2)
 
     if em == 1:
-        hi = 1 - abit
+        # no pole below the first root, but U must exceed the cutoff value, the
+        # first zero of J_(ell-1), which is itself greater than ell-1
+        U_min = max(ell - 1, min(1, V * np.sqrt(abit)))
     else:
-        hi = 1 - (jnz[em - 2] / V) ** 2 - abit
+        U_min = jnz[em - 2] * (1 + tiny)
+    hi = 1 - (U_min / V) ** 2
 
     if hi < lo:
         return None  # no such mode
 
     try:
-        b = scipy.optimize.brentq(_cyl_mode_eqn, lo, hi, args=(V, ell))
+        # fields at large V magnify an error in b by about V**3, so solve to round-off
+        b = scipy.optimize.brentq(_cyl_mode_eqn, lo, hi, args=(V, ell), xtol=1e-15)
     except ValueError:  # happens when both hi and lo values have same sign
         return None  # therefore no such mode exists
 
@@ -351,7 +417,7 @@ def LP_clad_irradiance(V, b, ell):
         total cladding power over core area      [-]
     """
     W = V * np.sqrt(b)
-    return special.kn(ell + 1, W) * special.kn(ell - 1, W) / special.kn(ell, W) ** 2 - 1
+    return _K_ratio(ell, W) / _K_ratio(ell + 1, W) - 1
 
 
 def LP_total_irradiance(V, b, ell):
@@ -371,9 +437,7 @@ def LP_total_irradiance(V, b, ell):
     """
     U = V * np.sqrt(1 - b)
     W = V * np.sqrt(b)
-    val = V**2 / U**2 * special.kn(ell + 1, W)
-    val *= special.kn(ell - 1, W) / special.kn(ell, W) ** 2
-    return val
+    return V**2 / U**2 * _K_ratio(ell, W) / _K_ratio(ell + 1, W)
 
 
 def LP_radial_field(V, b, ell, r_over_a):
@@ -394,7 +458,8 @@ def LP_radial_field(V, b, ell, r_over_a):
     r = abs(r_over_a)  # same value for negative radii
 
     A = special.jv(ell, U * r) / special.jv(ell, U)
-    B = special.kn(ell, W * r) / special.kn(ell, W)
+    r_clad = np.maximum(r, 1)  # B is only used in the cladding
+    B = _K_decay(ell, W, r_clad)
     values = np.where(r < 1, A, B)
     return values / np.sqrt(LP_total_irradiance(V, b, ell))
 
@@ -437,7 +502,7 @@ def gaussian_envelope_Omega(V):
     b = LP_mode_value(V, 0, 1)
     U = V * np.sqrt(1 - b)
     W = V * np.sqrt(b)
-    Omega_over_a = special.jv(0, U) * V / U * special.kn(1, W) / special.kn(0, W)
+    Omega_over_a = special.jv(0, U) * V / U * special.kve(1, W) / special.kve(0, W)
     return Omega_over_a
 
 
@@ -542,9 +607,10 @@ def _bending_loss_db_scalar(n1, Delta, a, Rc, lambda0):
     U = V * np.sqrt(1 - b)
     W = V * np.sqrt(b)
     val = _DB_PER_NEPER * np.sqrt(np.pi / 4 / a / Rc)
-    val *= (U / V / special.kn(1, W)) ** 2
+    val *= (U / V / special.kve(1, W)) ** 2
     val *= W**-1.5
-    val *= np.exp(-2 * W**3 * Rc / 3 / k0**2 / a**3 / n1**2)
+    # the 2*W undoes the exp(W) scaling of kve in the squared denominator
+    val *= np.exp(2 * W - 2 * W**3 * Rc / 3 / k0**2 / a**3 / n1**2)
     return val
 
 
@@ -693,12 +759,12 @@ def _V_d2bV_by_V_scalar(V, ell):
     U = V * np.sqrt(1 - b)
     W = V * np.sqrt(b)
 
-    kappa_ell = special.kn(ell, W) ** 2 / special.kn(ell - 1, W)
-    kappa_ell /= special.kn(ell + 1, W)
+    below = _K_ratio(ell, W)  # K_(ell-1)/K_ell
+    above = 1 / _K_ratio(ell + 1, W)  # K_(ell+1)/K_ell
+    kappa_ell = 1 / (below * above)
     summ = 3 * W**2 - 2 * kappa_ell * (W**2 - U**2)
     val = W * (W**2 + U**2 * kappa_ell) * (kappa_ell - 1)
-    val *= special.kn(ell - 1, W) + special.kn(ell + 1, W)
-    val /= special.kn(ell, W)
+    val *= below + above
     summ += val
     return 2 * U**2 * kappa_ell / V**2 / W**2 * summ
 
@@ -879,12 +945,13 @@ def _FF_node_polar_angle(V, ell, em):
     LP_01, LP_02, but not LP_10. If em <= 0 or V <= 0, None is returned.
 
     Implementation details:
-    Bracketing is used to find the zero angle. The initial angle is taken
-    to be just above 0, as fiber modes with ℓ≠0 have nodes at 0
-    itself. The first zero is searched using a bracket upper bound which is a
-    multiple of inc = 1E-2, up to ntry=3000 attempts. These search parameters
-    were found to work well for a realistic fiber, but may be altered to
-    improve efficiency or alternatively to avoid missing a node.
+    With x = k*a*sin(Θ) and U = V*sqrt(1-b), the far field vanishes where
+    g(x) = g(U) for g(x) = x*J_(ell+1)(x)/J_ell(x), except at x = U itself.
+    Between consecutive zeros of J_ell the function g rises from -inf to inf,
+    and from 0 to inf below the first zero, so each interval has one solution.
+    When em=1 the solution below the first zero of J_ell is U, which leaves the
+    node between the first and second zeros.  Otherwise U lies higher up and
+    the node is below the first zero.
 
     Args:
         V:   generalized frequency V for optical fiber (real number)    [-]
@@ -912,30 +979,14 @@ def _FF_node_polar_angle(V, ell, em):
         return np.nan
     # This occurs when the fiber does not support the (l,m) mode for the given V
 
-    # set up bounds for the zero search
-    lo = 1e-5
-    # kasin = 0 is the lower bound on the function domain.
-    # For ℓ≠0, the function is 0 at 0.
-    # So we start the search for the first nontrivial zero
-    # just above kasin = 0.
-
-    inc = 1e-2
-    hi = inc
-    # we use this as a cautious initial guess. Very few fibers would have
-    # their zero in this initial range. But more importantly, it seems likely no fibers
-    # would have multiple zeros in this range, which would lead to an error condition.
-
-    ntry = 3000
-    f1 = _FF_polar_x(lo, V, ell, b)
-    f2 = _FF_polar_x(hi, V, ell, b)
-
-    for j in range(ntry):
-        if f1 * f2 < 0.0:
-            break
-        hi = (j + 1) * inc
-        f2 = _FF_polar_x(hi, V, ell, b)
+    # set up bounds for the zero search, see the implementation details above
+    jnz = special.jn_zeros(ell, 2)
+    if em == 1:
+        lo, hi = jnz
     else:
-        raise RuntimeError(r"No sign change in %d iterations" % ntry)
+        # g(ell) < ell while g(U) > 2*ell, so the node is above ell.  Starting
+        # there also avoids the zero at 0 that every mode with ell>0 has.
+        lo, hi = max(ell, 1e-5), jnz[0]
 
     return scipy.optimize.brentq(_FF_polar_x, lo, hi, args=(V, ell, b))  # kasinThetaN
     # We do not suppress any errors from this subroutine, as we want to know if it's working

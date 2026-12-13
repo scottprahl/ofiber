@@ -1,6 +1,20 @@
 Changelog
 ==========
 
+Unreleased
+----------
+* add test_verification.py to check modes, dispersion, rays, losses, and glass data against independent references
+* fix _LP_mode_value() root bracket so LP_mode_value() and LP_mode_values() no longer lose strongly guided modes when V exceeds about 100
+* use scaled Bessel functions in cylinder_step.py so modes, fields, irradiances, PetermannW(), V_d2bV_by_V(), and bending_loss_db() work for V above about 700
+* tighten the brentq tolerance in _LP_mode_value() so fields and irradiances stay accurate at large V
+* bracket the FF_node_polar_angle() root with Bessel zeros so nodes beyond k*a*sin(theta)=30 are found instead of raising RuntimeError
+* avoid overflow of K_ell in _RHS_eqn_8_40() so LP_mode_values() keeps the mode nearest cutoff when ell is about 150 or more
+* avoid overflow of K_ell in LP_clad_irradiance(), LP_total_irradiance(), LP_radial_field(), and V_d2bV_by_V() at large ell
+* document that thermal_min_power() and quantum_min_power() return the power during a one, twice the average power
+* correct the bandwidth in the thermal_min_power() docstring to half the bit rate, as in Ghatak eqn 13.33
+* use the bit error rates of Ghatak examples 13.11 and 13.12 in 7-Detectors.ipynb and state which power is printed
+* rename glasses "9.1% P2O2" and "10.5% P2O2" to "9.1% P2O5" and "10.5% P2O5" in ALL_GLASS_NAMES; the old names no longer work in find_glass()
+
 1.0.2 (2026-12-03)
 ------------------
 * fix _FF_polar_x() returning nan at the removable far-field singularity

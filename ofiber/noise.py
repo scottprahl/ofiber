@@ -163,8 +163,12 @@ def thermal_min_power(bitrate, responsivity, capacitance, T, snr):
     """
     Return the minimum optical power needed to reach a signal-to-noise ratio.
 
-    The assumption is that thermal noise dominates, with the load resistance
-    set so the detector bandwidth matches the bit rate.
+    This is equation 13.34 in Ghatak.  The assumption is that thermal noise
+    dominates, with the load resistance set so the detector bandwidth is half the
+    bit rate, 1/(2*pi*Rload*C) = bitrate/2, as suits non-return-to-zero pulses.
+
+    The result is the power during a one.  A zero carries no light, so the power
+    averaged over equally likely ones and zeros is half the value returned.
 
     Args:
         bitrate:       bits per second           (Hz)
@@ -174,7 +178,7 @@ def thermal_min_power(bitrate, responsivity, capacitance, T, snr):
         snr:           signal to noise ratio     (--)
 
     Returns:
-        optical power                            (W)
+        optical power during a one               (W)
     """
     k = scipy.constants.k  # J/K
     val = 2 * np.pi * k * T * capacitance * snr
@@ -189,13 +193,17 @@ def quantum_min_power(bitrate, ber, lambda0):
     carrying Np photons has an error rate of exp(-Np)/2.  Inverting that gives
     Np = -ln(2*ber) photons per bit, and the power follows as h*nu*Np*bitrate.
 
+    The result is the power during a one.  A zero carries no light, so the power
+    averaged over equally likely ones and zeros is half the value returned, which
+    is equation 13.37 in Ghatak.
+
     Args:
         bitrate:   bits per second      (Hz)
         ber:       bit error rate       (--)
         lambda0:   wavelength in vacuum (m)
 
     Returns:
-        optical power                   (W)
+        optical power during a one      (W)
     """
     h = scipy.constants.h  # J*s
     c = scipy.constants.c  # m/s

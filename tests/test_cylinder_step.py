@@ -721,7 +721,7 @@ def test_far_field_node_reports_a_failed_search(monkeypatch):
     """
     # pylint: disable=protected-access
     monkeypatch.setattr(ofiber.cylinder_step, "_FF_polar_x", lambda *args: 1.0)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(ValueError):
         ofiber.FF_node_polar_angle(6.5, 0, 1)
 
 
