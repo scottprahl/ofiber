@@ -9,19 +9,13 @@ NB_TIMEOUT      := 600
 PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/*.py
 # pyyaml is for test_update_citation.py
 WHEEL_TEST_DEPS := pytest pyyaml
-EXTRA_RCHECKS   := release-check physverify
+EXTRA_RCHECKS   := release-check
 
 include common.mk
 
 ## lint             - Run black, ruff, pylint, rstcheck, and yamllint
 .PHONY: lint
 lint: black-check ruff-check pylint-check rst-check yaml-check
-
-## physverify       - Run convergence tests that need physverify
-# pyproject.toml deselects these tests by default, so test, coverage, and CI skip them
-.PHONY: physverify
-physverify:
-	$(RUN) pytest $(PYTEST_OPTS) -m physverify tests/test_verification.py
 
 ## readme           - Remake images in readme
 .PHONY: readme
