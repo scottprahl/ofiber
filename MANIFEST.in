@@ -5,7 +5,3 @@ include CHANGELOG.rst
 include CITATION.cff
 
 recursive-include tests *.py
-
-# These test scripts in .github/scripts, which the sdist does not contain
-exclude tests/test_check_release.py
-exclude tests/test_update_citation.py
