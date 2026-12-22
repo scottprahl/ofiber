@@ -9,24 +9,8 @@ NB_TIMEOUT      := 600
 PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/*.py
 # pyyaml is for test_update_citation.py
 WHEEL_TEST_DEPS := pytest pyyaml
-EXTRA_RCHECKS   := release-check
 
 include common.mk
-
-## lint             - Run black, ruff, pylint, rstcheck, and yamllint
-.PHONY: lint
-lint: black-check ruff-check pylint-check rst-check yaml-check
-
-## readme           - Remake images in readme
-.PHONY: readme
-readme:
-	@cd docs/images && $(RUN) python make_readme_images.py
-
-## release-check    - Check that the version is newer than every release
-# standard library only, so --no-project avoids building an environment
-.PHONY: release-check
-release-check:
-	@$(UV) run --no-project python .github/scripts/check_release.py
 
 ## update-notebooks - Format and re-execute docs notebooks in place, refreshing their outputs
 # Sphinx renders the notebooks with nbsphinx_execute = "never", so the outputs

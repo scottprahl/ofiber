@@ -12,6 +12,7 @@ Changelog
 * add twine, setuptools, and nbclient to the dev extra, and remove Pillow
 * replace test_all_notebooks.py with a simpler MIT-licensed one that no longer compares outputs with the committed ones
 * move the convergence tests run by make physverify from test_verification.py to test_physverify.py
+* run the notebooks in make note-test in parallel, and add pytest-xdist to the dev extra
 
 1.1.0 (2026-12-13)
 ------------------
