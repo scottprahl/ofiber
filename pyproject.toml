@@ -69,24 +69,24 @@ dev = [
   # Lint / QA
   "ruff",
   "yamllint",
-  "rstcheck[sphinx,toml]",
+  "rstcheck[toml,sphinx]",
   "pylint",
   "pyroma",
   "black[jupyter]",
 
   # Release / packaging checks
-  # setuptools is not listed: check-manifest and pyroma both require it, and the
-  # backend is installed by build isolation, so an explicit pin adds nothing
   "build",
   "check-manifest",
   "libarchive-c",
   "pyyaml",
+  "twine",
+  "setuptools",
 
   # Notebooks (local JupyterLab workflows)
   "jupyterlab",
+  "nbclient",
   "nbconvert",
   "nbformat",
-  "Pillow",
 ]
 
 lite = [
@@ -126,6 +126,7 @@ addopts = "-m 'not physverify'"
 markers = ["physverify: convergence-order tests that need the physverify package"]
 
 [tool.coverage.run]
+source = ["ofiber"]
 branch = true
 
 [tool.coverage.report]
@@ -142,6 +143,7 @@ ignore = [
   ".readthedocs.yaml",
   ".jupyterlite-ignore",
   "Makefile",
+  "common.mk",
   "requirements-dev.txt",
   "jupyter_lite_config.json",
   "docs/*",

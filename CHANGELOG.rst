@@ -1,9 +1,16 @@
 Changelog
 ==========
 
-Unreleased
-----------
+1.1.1 (unreleased)
+------------------
 * exclude test_check_release.py and test_update_citation.py from the sdist in MANIFEST.in
+* move the Makefile targets shared with other packages to common.mk
+* add make citation and make citation-check, and remove citation.yaml, so a tagged release contains its own citation
+* add make html-check, lite-check, dist-check, and wheel-test-X.Y, and run the checks in make rcheck in parallel
+* publish to PyPI only from a tag, after testing the built wheel
+* make lite-deploy uploads the site that is already built instead of building it first
+* add twine, setuptools, and nbclient to the dev extra, and remove Pillow
+* replace test_all_notebooks.py with a simpler MIT-licensed one that no longer compares outputs with the committed ones
 
 1.1.0 (2026-12-13)
 ------------------

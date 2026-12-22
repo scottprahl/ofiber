@@ -1,31 +1,49 @@
-# Releasing a new version
+Releasing a new version (X.Y.Z)
 
-# Update ofiber.__version__ in ofiber/__init__.py and move the Unreleased
-# entries in CHANGELOG.rst under a heading for the new version and date.
-# Review the changes since the previous tag with: git shortlog <previous-tag>..HEAD
+# 1. set __version__ in ofiber/__init__.py
 
-# Verify the final source, package, notebooks, and documentation.
+# 2. make the top entry in CHANGELOG.rst "X.Y.Z (unreleased)"
+#    list any changed results or dropped python versions first
+  git log --oneline $(git describe --tags --abbrev=0)..HEAD
+
+# 3. write version and today's date to CITATION.cff, README.rst, and CHANGELOG.rst
+  make citation
+
+# 4. run all release checks, this also builds the JupyterLite site
+#    it stops if the version is not newer than every tag on github
+#    new files must be added to git first
   make rcheck
 
-# Commit and push the release source before creating its tag.
-  git add ofiber/__init__.py CHANGELOG.rst
-  git commit -m 'prepare release'
+# 5. commit so that the tag contains the correct citation
+  git commit -m 'release X.Y.Z' ofiber/__init__.py CITATION.cff README.rst CHANGELOG.rst
   git push
 
-# Publish the JupyterLite site. This target builds it before deploying it.
+# 6. make sure that nothing is left uncommitted and that the tests pass on github
+  git status
+  open https://github.com/scottprahl/ofiber/actions
+
+# 7. if today is not the date in CHANGELOG.rst, change the date there by hand and
+#    repeat steps 3 and 5
+
+# 8. deploy the JupyterLite site that rcheck built
   make lite-deploy
 
-# Tag the version in the source; use the same tag when publishing the GitHub
-# release. The PyPI workflow checks that the tag matches the built wheel.
-  VERSION=$(uv run python -c 'import ofiber; print(ofiber.__version__)')
-  git tag "$VERSION"
-  git push origin "$VERSION"
+# 9. create release tag on github, it must match __version__
+  git tag X.Y.Z
+  git push origin X.Y.Z
 
-# Publish a release for the new tag at https://github.com/scottprahl/ofiber/releases/new
-# Verify the PyPI and citation workflows, the package page, and the docs.
-# The citation workflow updates CITATION.cff and README.rst on main.
+# 10. publish the release and paste in the notes from CHANGELOG.rst
+#     this starts the upload to pypi, which stops if the tag, version,
+#     changelog, and citation do not agree
+  open "https://github.com/scottprahl/ofiber/releases/new?tag=X.Y.Z"
+
+# 11. verify success
+  open https://github.com/scottprahl/ofiber/actions
   open https://pypi.org/project/ofiber/
-  open https://ofiber.readthedocs.io
+  open https://app.readthedocs.org/projects/ofiber/builds/
+  open https://doi.org/10.5281/zenodo.8368598
+  open https://scottprahl.github.io/ofiber/
 
-# Wait for the conda-forge feedstock update.
+# 12. wait for feedstock update, and check that its minimum python and
+#     dependencies match pyproject.toml
   open https://github.com/conda-forge/ofiber-feedstock
