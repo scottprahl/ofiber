@@ -1,6 +1,10 @@
 Changelog
 ==========
 
+Unreleased
+----------
+* exclude test_check_release.py and test_update_citation.py from the sdist in MANIFEST.in
+
 1.1.0 (2026-12-13)
 ------------------
 * add test_verification.py to check modes, dispersion, rays, losses, and glass data against independent references
