@@ -14,6 +14,7 @@ Changelog
 * replace ``test_all_notebooks.py`` with a simpler MIT-licensed one that no longer compares outputs with the committed ones
 * move the convergence tests run by ``make physverify`` from ``test_verification.py`` to ``test_physverify.py``
 * run the notebooks in ``make note-test`` in parallel, and add pytest-xdist to the dev extra
+* test on Linux for each push, and on Linux, macOS, and Windows before a release, with the same workflow files as other packages
 
 1.1.0 (2026-12-13)
 ------------------
