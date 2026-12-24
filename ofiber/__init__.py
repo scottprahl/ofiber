@@ -32,7 +32,7 @@ Info about refractive index of glasses::
     help(ofiber.refraction)
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 __author__ = "Scott Prahl"
 __email__ = "scott.prahl@oit.edu"
 __copyright__ = "2018-26, Scott Prahl"

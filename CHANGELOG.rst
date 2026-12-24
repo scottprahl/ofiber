@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.1.1 (unreleased)
+1.1.1 (2026-12-23)
 ------------------
 * remove ``test_check_release.py`` and ``test_update_citation.py``, since the scripts are now shared and tested elsewhere
 * write the changelog as valid GitHub Markdown, so that it can be pasted into a release
@@ -14,7 +14,7 @@ Changelog
 * replace ``test_all_notebooks.py`` with a simpler MIT-licensed one that no longer compares outputs with the committed ones
 * move the convergence tests run by ``make physverify`` from ``test_verification.py`` to ``test_physverify.py``
 * run the notebooks in ``make note-test`` in parallel, and add pytest-xdist to the dev extra
-* test on Linux for each push, and on Linux, macOS, and Windows before a release, with the same workflow files as other packages
+* before a release, test only Python 3.15 on macOS and Windows, and both 3.11 and 3.15 on Linux
 
 1.1.0 (2026-12-13)
 ------------------
