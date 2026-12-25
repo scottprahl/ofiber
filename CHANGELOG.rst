@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.1.2 (unreleased)
+1.1.2 (2026-12-25)
 ------------------
 * ``make realclean`` also removes ``.mypy_cache``
 * let ``make lite-deploy`` be turned off in packages that have a different website
